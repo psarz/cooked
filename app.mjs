@@ -1,15 +1,18 @@
 import { memes, categories, filterMemes, shuffled, parseFavorites, collageItems, memeImage } from "./memes.mjs";
+import { loadUploads, uploadedMeme, prepareUpload, uploadToGitHub, parseRepository } from "./uploads.mjs";
 
 const $ = selector => document.querySelector(selector);
 const storageKey = "cooked-stash-v1";
 let favorites = new Set();
 let category = "all";
+let collection = [...memes];
 let order = [...memes];
 let currentMeme = null;
 let exportItems = [];
 let toastTimer;
-let storageNotice = "";
 let lastDialogTrigger = null;
+let uploading = false;
+let collectionReady = false;
 const images = new Map(memes.map(meme => [meme.id, memeImage(meme)]));
 
 function notify(message) {
@@ -18,13 +21,6 @@ function notify(message) {
   toast.textContent = message;
   toast.classList.add("visible");
   toastTimer = setTimeout(() => toast.classList.remove("visible"), 4500);
-}
-
-try {
-  favorites = parseFavorites(localStorage.getItem(storageKey));
-} catch (error) {
-  console.error("Could not read the saved stash.", error);
-  storageNotice = "Couldn't load your stash. You can still save memes for this visit.";
 }
 
 function visibleMemes() {
@@ -48,7 +44,7 @@ function render() {
     open.setAttribute("aria-label", `Open meme: ${meme.title}`);
     const image = new Image(400, meme.height);
     image.src = images.get(meme.id);
-    image.alt = `${meme.top} — ${meme.bottom}`;
+    image.alt = meme.bottom ? `${meme.top} — ${meme.bottom}` : meme.title;
     image.loading = index < 8 ? "eager" : "lazy";
     image.decoding = "async";
     open.append(image);
@@ -60,6 +56,7 @@ function render() {
     const save = document.createElement("button");
     save.className = "card-save";
     save.dataset.save = meme.id;
+    save.disabled = !collectionReady;
     save.setAttribute("aria-label", `${favorites.has(meme.id) ? "Unstash" : "Stash"}: ${meme.title}`);
     save.setAttribute("aria-pressed", String(favorites.has(meme.id)));
     save.innerHTML = heartIcon();
@@ -69,7 +66,11 @@ function render() {
     return card;
   }));
   $("#stash-count").textContent = favorites.size;
-  $("#total-count").textContent = memes.length;
+  $("#meme-wall").setAttribute("aria-busy", String(!collectionReady));
+  $("#preview-save").disabled = !collectionReady;
+  $("#saved-shortcut").disabled = !collectionReady;
+  $("#upload-button").disabled = !collectionReady;
+  $("#total-count").textContent = collection.length;
   $("#results-count").textContent = `${String(visible.length).padStart(2, "0")} ${visible.length === 1 ? "piece" : "pieces"} of internet culture`;
   $("#empty-state").hidden = visible.length > 0;
   $(".wall-bottom").hidden = visible.length === 0;
@@ -129,7 +130,7 @@ function openMeme(meme, updateHash = true) {
   currentMeme = meme;
   const image = $("#preview-image");
   image.src = images.get(meme.id);
-  image.alt = `${meme.top} — ${meme.bottom}`;
+  image.alt = meme.bottom ? `${meme.top} — ${meme.bottom}` : meme.title;
   image.width = 400;
   image.height = meme.height;
   $("#preview-title").textContent = meme.title;
@@ -237,7 +238,7 @@ async function exportWithFeedback(button, action) {
     notify("PNG ready. Freshly cooked, just for you.");
   } catch (error) {
     console.error("Could not export the meme image.", error);
-    notify("Couldn't create the image. Please try again or use a different browser.");
+    notify(error instanceof RangeError ? error.message : "Couldn't create the image. Please try again or use a different browser.");
   } finally {
     button.disabled = false;
     button.removeAttribute("aria-busy");
@@ -250,8 +251,9 @@ $("#download-button").addEventListener("click", event => {
   exportWithFeedback(event.currentTarget, async () => {
     const image = await loadImage(images.get(meme.id));
     const canvas = document.createElement("canvas");
-    canvas.width = 1200;
-    canvas.height = meme.height * 3;
+    const scale = Math.min(3, 4096 / Math.max(400, meme.height));
+    canvas.width = Math.max(1, Math.round(400 * scale));
+    canvas.height = Math.max(1, Math.round(meme.height * scale));
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas is unavailable.");
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -260,7 +262,7 @@ $("#download-button").addEventListener("click", event => {
 });
 
 $("#collage-button").addEventListener("click", () => {
-  exportItems = collageItems(memes, favorites, visibleMemes());
+  exportItems = collageItems(collection, favorites, visibleMemes());
   if (!exportItems.length) {
     notify("Find a few memes first. Even chaos needs ingredients.");
     return;
@@ -292,7 +294,11 @@ $("#export-button").addEventListener("click", event => {
     });
     const canvas = document.createElement("canvas");
     canvas.width = columns * cellWidth + (columns - 1) * gap + padding * 2;
-    canvas.height = 140 + rowHeights.reduce((sum, height) => sum + height + gap, 0) + padding;
+    const collageHeight = 140 + rowHeights.reduce((sum, height) => sum + height + gap, 0) + padding;
+    if (collageHeight > 16384 || canvas.width * collageHeight > 24_000_000) {
+      throw new RangeError("This collage is too large. Unstash a few memes and try again.");
+    }
+    canvas.height = collageHeight;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas is unavailable.");
     context.fillStyle = "#f6f3eb";
@@ -318,12 +324,112 @@ $("#export-button").addEventListener("click", event => {
 function handleDeepLink() {
   if (!location.hash.startsWith("#meme=")) return;
   const id = location.hash.slice(6);
-  const meme = memes.find(item => item.id === id);
+  const meme = collection.find(item => item.id === id);
   if (meme) openMeme(meme, false);
   else notify("That meme isn't on this wall. Explore the collection instead.");
 }
 
 window.addEventListener("hashchange", handleDeepLink);
 render();
-handleDeepLink();
-if (storageNotice) notify(storageNotice);
+
+function uploadStatus(message, failed = false) {
+  const status = $("#upload-status");
+  status.hidden = false;
+  status.textContent = message;
+  status.classList.toggle("upload-error", failed);
+  $("#upload-feedback").textContent = message;
+  $("#upload-feedback").classList.toggle("upload-error", failed);
+}
+
+$("#upload-button").addEventListener("click", () => showDialog($("#upload-dialog")));
+$("#upload-dialog").addEventListener("close", () => { $("#github-token").value = ""; });
+$("#upload-file").addEventListener("change", () => {
+  const file = $("#upload-file").files[0];
+  $("#upload-consent").checked = false;
+  if (file && !$("#upload-title").value.trim()) $("#upload-title").value = file.name.replace(/\.[^.]+$/, "").slice(0, 100);
+});
+window.addEventListener("beforeunload", event => {
+  if (!uploading) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+
+$("#upload-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (uploading) return;
+  const file = $("#upload-file").files[0];
+  const repository = $("#github-repository").value;
+  const branch = $("#github-branch").value;
+  let token = $("#github-token").value;
+  const title = $("#upload-title").value;
+  const memeCategory = $("#upload-category").value;
+  $("#github-token").value = "";
+  uploading = true;
+  $("#upload-fields").disabled = true;
+  $("#upload-submit").disabled = true;
+  $("#upload-form").setAttribute("aria-busy", "true");
+  try {
+    parseRepository(repository);
+    if (!token.trim()) throw new Error("Enter a GitHub token for this upload.");
+    uploadStatus("Preparing your image...");
+    const { record, blob } = await prepareUpload(file, title, memeCategory);
+    const result = await uploadToGitHub({ repository, branch, token, record, blob, onProgress: uploadStatus });
+    token = "";
+    const meme = uploadedMeme(record);
+    images.set(meme.id, URL.createObjectURL(blob));
+    collection.unshift(meme);
+    order.unshift(meme);
+    category = "all";
+    $("#search").value = "";
+    render();
+    uploadStatus(`Saved to GitHub on ${result.branch}. On this wall now; public links work after Pages deploys.`);
+    const link = document.createElement("a");
+    link.href = result.commitUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = " View commit";
+    $("#upload-status").append(link);
+    $("#upload-file").value = "";
+    $("#upload-title").value = "";
+    $("#upload-consent").checked = false;
+    notify("Meme saved to GitHub and added to your wall.");
+  } catch (error) {
+    console.error("Meme upload failed.", error);
+    const message = error instanceof Error ? error.message : "The upload failed. Check your connection and repository.";
+    uploadStatus(message, true);
+    notify(message);
+  } finally {
+    token = "";
+    uploading = false;
+    $("#upload-fields").disabled = false;
+    $("#upload-submit").disabled = false;
+    $("#upload-form").removeAttribute("aria-busy");
+  }
+});
+
+async function initializeWall() {
+  try {
+    const records = await loadUploads();
+    const uploaded = records.map(record => {
+      images.set(record.id, new URL(record.src, new URL("./", location.href)).href);
+      return uploadedMeme(record);
+    });
+    collection = [...uploaded, ...collection];
+    order = [...uploaded, ...order];
+  } catch (error) {
+    console.error("Couldn't load the uploaded collection.", error);
+    uploadStatus("Couldn't load published uploads. The original memes are available; reload to retry.", true);
+  }
+  try {
+    favorites = parseFavorites(localStorage.getItem(storageKey), collection);
+  } catch (error) {
+    console.error("Could not read the saved stash.", error);
+    notify("Couldn't load your stash. You can still save memes for this visit.");
+  }
+  collectionReady = true;
+  render();
+  updatePreviewSave();
+  handleDeepLink();
+}
+
+initializeWall();

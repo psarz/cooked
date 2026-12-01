@@ -18,6 +18,7 @@
       <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
       <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 7-1 1a4.2 4.2 0 0 1-6-6l5-5a4.2 4.2 0 0 1 6 0m0 12a4.2 4.2 0 0 0 6 0l5-5a4.2 4.2 0 0 0-6-6l-1 1" transform="translate(1 0) scale(.9)"/></symbol>
     </svg>
     <a class="skip-link" href="#wall">Skip to the memes</a>
@@ -52,8 +53,9 @@
       <section class="wall-section" id="wall" aria-labelledby="wall-title">
         <div class="wall-heading">
           <div><div class="section-kicker">THE COLLECTION / VOL. 001</div><h2 id="wall-title">Fresh from the group chat<span class="orange">.</span></h2></div>
-          <button class="button button-outline collage-button" id="collage-button"><svg class="icon"><use href="#i-download"/></svg> Make a collage</button>
+          <div class="wall-actions"><button class="button button-orange collage-button" id="upload-button"><svg class="icon"><use href="#i-upload"/></svg> Upload a meme</button><button class="button button-outline collage-button" id="collage-button"><svg class="icon"><use href="#i-download"/></svg> Make a collage</button></div>
         </div>
+        <p id="upload-status" class="upload-status" role="status" hidden></p>
         <div class="wall-toolbar">
           <div class="filters" role="group" aria-label="Filter memes">
             <button class="filter active" data-category="all" aria-pressed="true">All the chaos <span id="total-count"></span></button>
@@ -81,7 +83,31 @@
     </dialog>
     <dialog id="about-dialog" class="info-dialog" aria-labelledby="about-title">
       <button class="icon-button dialog-close" data-close aria-label="Close about"><svg class="icon"><use href="#i-close"/></svg></button>
-      <span class="section-kicker orange">WELCOME TO YOUR INTERNET BREAK</span><h2 id="about-title">A little too online.<br>A lot less serious.</h2><p>cooked. is a tiny collection of original, illustrated internet nonsense. No feed to train. No account to create. Just a wall that gets you.</p><div class="about-steps"><p><b>01 / Find your mood.</b> Explore the wall, search, or shuffle.</p><p><b>02 / Build your stash.</b> Tap a heart. Favorites stay in this browser.</p><p><b>03 / Share the chaos.</b> Copy a meme link or turn your stash into a downloadable collage.</p></div><p class="fine-print">No uploads, analytics, or external image requests. Your stash is stored on your device, not on a server. New memes arrive with site updates.</p><button class="button button-orange" data-close>I have found my people <svg class="icon"><use href="#i-arrow"/></svg></button>
+      <span class="section-kicker orange">WELCOME TO YOUR INTERNET BREAK</span><h2 id="about-title">A little too online.<br>A lot less serious.</h2><p>cooked. is a tiny collection of illustrated internet nonsense and owner-uploaded memes. No feed to train. No account needed to browse. Just a wall that gets you.</p><div class="about-steps"><p><b>01 / Find your mood.</b> Explore the wall, search, or shuffle.</p><p><b>02 / Build your stash.</b> Tap a heart. Favorites stay in this browser.</p><p><b>03 / Share the chaos.</b> Copy a meme link or turn your stash into a downloadable collage.</p></div><p class="fine-print">No analytics or external image requests while browsing. Owners can upload images directly to GitHub with their own write credentials. Uploaded images and metadata become public. Your stash stays on your device.</p><button class="button button-orange" data-close>I have found my people <svg class="icon"><use href="#i-arrow"/></svg></button>
+    </dialog>
+    <dialog id="upload-dialog" class="info-dialog upload-dialog" aria-labelledby="upload-dialog-title">
+      <button class="icon-button dialog-close" data-close aria-label="Close upload"><svg class="icon"><use href="#i-close"/></svg></button>
+      <span class="section-kicker orange">OWNER ACCESS / FRESH CHAOS</span>
+      <h2 id="upload-dialog-title">Contribute to<br>the situation.</h2>
+      <p>Upload an image to the public repository that publishes this site. GitHub verifies your write access.</p>
+      <form id="upload-form" autocomplete="off">
+        <fieldset id="upload-fields">
+          <label class="upload-field">Meme image <input id="upload-file" type="file" accept="image/png,image/jpeg,image/webp" required aria-describedby="upload-file-help"></label>
+          <p id="upload-file-help" class="field-help">PNG, JPEG, or WebP. Up to 5 MB and 20 megapixels. Images are resized to 1600px and re-encoded; animation and embedded metadata aren't retained.</p>
+          <div class="upload-row">
+            <label class="upload-field">Title <input id="upload-title" type="text" maxlength="100" placeholder="Give the chaos a name" required></label>
+            <label class="upload-field">Category <select id="upload-category"><option value="life">Everyday life</option><option value="work">Work-ish</option><option value="tech">Tech support</option><option value="existential">Existential</option></select></label>
+          </div>
+          <label class="upload-field">GitHub repository <input id="github-repository" type="text" placeholder="psarz/your-repository" spellcheck="false" required aria-describedby="repository-help"></label>
+          <p id="repository-help" class="field-help">Use the same public repository that hosts this app, with its Pages workflow installed.</p>
+          <label class="upload-field">Branch <input id="github-branch" type="text" placeholder="Leave blank for the default branch" spellcheck="false"></label>
+          <label class="upload-field">GitHub fine-grained token <input id="github-token" type="password" placeholder="Used for this upload only" autocomplete="off" spellcheck="false" required aria-describedby="token-help"></label>
+          <p id="token-help" class="field-help">Select only this repository and grant <strong>Contents: read and write</strong>. The app sends your token only to GitHub's API and never saves it. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a token ↗</a></p>
+          <label class="upload-consent"><input type="checkbox" id="upload-consent" required> I have permission to publish this image and understand it becomes public, including in Git history.</label>
+        </fieldset>
+        <p id="upload-feedback" class="upload-feedback" role="status">Saving continues if you close this dialog. Keep this tab open until GitHub confirms the save.</p>
+        <button class="button button-orange" id="upload-submit" type="submit"><svg class="icon"><use href="#i-upload"/></svg> Publish to the wall</button>
+      </form>
     </dialog>
     <dialog id="collage-dialog" class="info-dialog" aria-labelledby="collage-title">
       <button class="icon-button dialog-close" data-close aria-label="Close collage"><svg class="icon"><use href="#i-close"/></svg></button>

@@ -40,12 +40,12 @@ export function shuffled(items, random = Math.random) {
   return result;
 }
 
-export function parseFavorites(value) {
+export function parseFavorites(value, collection = memes) {
   const ids = JSON.parse(value ?? "[]");
   if (!Array.isArray(ids) || ids.some(id => typeof id !== "string")) {
     throw new TypeError("The saved stash is not a list of meme IDs.");
   }
-  const knownIds = new Set(memes.map(meme => meme.id));
+  const knownIds = new Set(collection.map(meme => meme.id));
   return new Set(ids.filter(id => knownIds.has(id)));
 }
 

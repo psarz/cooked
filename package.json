@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.mjs && node --check memes.mjs"
+    "check": "node --check app.mjs && node --check memes.mjs && node --check uploads.mjs"
   }
 }

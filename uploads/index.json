@@ -2,6 +2,15 @@
   "version": 1,
   "memes": [
     {
+      "id": "upload-600098fa-dd95-4c6d-9713-8d20108f775d",
+      "title": "Ghar ki murgi dal barabar",
+      "category": "life",
+      "src": "uploads/600098fa-dd95-4c6d-9713-8d20108f775d.webp",
+      "width": 1280,
+      "height": 1600,
+      "createdAt": "2026-12-01T16:40:51.610Z"
+    },
+    {
       "id": "upload-57587545-7934-41d8-880b-a09948ac7d9b",
       "title": "Grout bhar denge",
       "category": "life",

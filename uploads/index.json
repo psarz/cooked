@@ -2,6 +2,15 @@
   "version": 1,
   "memes": [
     {
+      "id": "upload-4fb7c4ab-f239-47b8-8f9a-db0994b04ae2",
+      "title": "Bislary",
+      "category": "life",
+      "src": "uploads/4fb7c4ab-f239-47b8-8f9a-db0994b04ae2.webp",
+      "width": 1440,
+      "height": 1507,
+      "createdAt": "2026-12-01T16:44:36.273Z"
+    },
+    {
       "id": "upload-600098fa-dd95-4c6d-9713-8d20108f775d",
       "title": "Ghar ki murgi dal barabar",
       "category": "life",

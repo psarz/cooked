@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "memes": []
+  "memes": [
+    {
+      "id": "upload-810f33cf-c790-43d9-8d29-18ca5e8368f0",
+      "title": "Buldev-the-destroyer ft grout bhar denge",
+      "category": "life",
+      "src": "uploads/810f33cf-c790-43d9-8d29-18ca5e8368f0.webp",
+      "width": 1280,
+      "height": 1600,
+      "createdAt": "2026-12-01T16:24:55.071Z"
+    }
+  ]
 }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3eb">
+    <meta name="description" content="A little corner of the internet with absolutely no context. Explore, shuffle, and collect original memes.">
+    <title>cooked. — a little too online.</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff572f'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Georgia' font-weight='bold' font-size='52' fill='%231c1c19'%3Ec%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 5h3c5 0 7 14 12 14h3m-4-4 4 4-4 4M3 19h3c2 0 3-2 5-5m2-4c2-3 3-5 5-5h3m-4-4 4 4-4 4"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 7-1 1a4.2 4.2 0 0 1-6-6l5-5a4.2 4.2 0 0 1 6 0m0 12a4.2 4.2 0 0 0 6 0l5-5a4.2 4.2 0 0 0-6-6l-1 1" transform="translate(1 0) scale(.9)"/></symbol>
+    </svg>
+    <a class="skip-link" href="#wall">Skip to the memes</a>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="cooked home"><span class="brand-flower" aria-hidden="true">✳</span> cooked<span class="brand-dot">.</span></a>
+      <span class="header-note">a little too online.</span>
+      <nav aria-label="Main navigation">
+        <a class="nav-wall" href="#wall">The wall <span class="live-dot"></span></a>
+        <button class="text-button" id="about-button">What's this?</button>
+        <button class="button button-dark button-small" id="saved-shortcut"><svg class="icon"><use href="#i-heart"/></svg> Your stash <span id="stash-count">0</span></button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="eyebrow"><span class="live-dot"></span> THE INTERNET'S UNOFFICIAL MOOD BOARD</div>
+        <h1 id="hero-title">The internet<br>is <span class="cooked-word">cooked<svg viewBox="0 0 450 20" aria-hidden="true"><path d="M5 12Q180-6 442 8M38 18Q240 5 400 15"/></svg></span><span class="orange">.</span></h1>
+        <p>Zero context. Questionable humor. Immaculate vibes.<br>A tiny museum for your last two brain cells.</p>
+        <div class="hero-actions">
+          <a class="button button-orange" href="#wall">Enter the chaos <svg class="icon"><use href="#i-arrow"/></svg></a>
+          <button class="button button-outline" id="hero-shuffle"><svg class="icon"><use href="#i-shuffle"/></svg> Shuffle my brain</button>
+        </div>
+        <div class="hero-footnote"><span class="mini-avatars" aria-hidden="true"><i>:)</i><i>:|</i><i>:p</i></span> emotionally supported by memes</div>
+        <div class="hero-sticker" aria-hidden="true"><span>100% ORGANIC</span><strong>brain<br>rot.</strong><span>NO THOUGHTS ADDED</span></div>
+        <div class="hero-scribble" aria-hidden="true"><span>you are here</span><svg viewBox="0 0 95 70"><path d="M8 5q65-4 60 40t-30-5q0-15 35 6l12 9m-19-2 20 3-3-18"/></svg></div>
+        <span class="hero-star star-one" aria-hidden="true">✳</span>
+        <span class="hero-star star-two" aria-hidden="true">✧</span>
+      </section>
+
+      <div class="ticker" aria-hidden="true"><div>TERMINALLY ONLINE <span>✳</span> SENT WITHOUT CONTEXT <span>✳</span> IT'S NOT THAT DEEP <span>✳</span> PLEASE TOUCH GRASS <span>✳</span> TERMINALLY ONLINE <span>✳</span> SENT WITHOUT CONTEXT <span>✳</span> IT'S NOT THAT DEEP <span>✳</span> PLEASE TOUCH GRASS <span>✳</span></div></div>
+
+      <section class="wall-section" id="wall" aria-labelledby="wall-title">
+        <div class="wall-heading">
+          <div><div class="section-kicker">THE COLLECTION / VOL. 001</div><h2 id="wall-title">Fresh from the group chat<span class="orange">.</span></h2></div>
+          <button class="button button-outline collage-button" id="collage-button"><svg class="icon"><use href="#i-download"/></svg> Make a collage</button>
+        </div>
+        <div class="wall-toolbar">
+          <div class="filters" role="group" aria-label="Filter memes">
+            <button class="filter active" data-category="all" aria-pressed="true">All the chaos <span id="total-count"></span></button>
+            <button class="filter" data-category="life" aria-pressed="false">Everyday life</button>
+            <button class="filter" data-category="work" aria-pressed="false">Work-ish</button>
+            <button class="filter" data-category="tech" aria-pressed="false">Tech support</button>
+            <button class="filter" data-category="existential" aria-pressed="false">Existential</button>
+            <button class="filter saved-filter" data-category="saved" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg> Stashed</button>
+          </div>
+          <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Find your mood..." aria-label="Search memes" maxlength="100"></label>
+        </div>
+        <div class="wall-meta"><span id="results-count" role="status"></span><span>curated chaos, not an algorithm <span class="tiny-star">✳</span></span></div>
+        <div class="meme-wall" id="meme-wall"></div>
+        <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">:')</span><h3 id="empty-title">No memes, just silence.</h3><p id="empty-description"></p><button class="button button-dark" id="reset-button">Back to the chaos</button></div>
+        <div class="wall-bottom"><span class="end-flower" aria-hidden="true">✳</span><h3>You've reached the end of the internet.</h3><p>Just kidding. But maybe get a glass of water?</p><button class="button button-outline" id="bottom-shuffle"><svg class="icon"><use href="#i-shuffle"/></svg> One more scroll</button></div>
+      </section>
+      <section class="grass-break"><div><span class="section-kicker">A FRIENDLY REMINDER</span><h2>Your screen time is between<br>you and your screen time.</h2><p>No judgment here. Just memes.</p></div><div class="grass-art" aria-hidden="true"><span class="sun">✳</span><span class="grass-label">go touch<br><em>some grass.</em></span><span class="grass-blades">|||||||||||||||||||||||||||||||||||||||||||</span></div></section>
+    </main>
+    <footer><a class="brand" href="./">cooked<span class="brand-dot">.</span></a><span>Handcrafted nonsense. No tracking. No ads. No thoughts.</span><a href="#hero-title">Back to reality ↑</a></footer>
+
+    <dialog id="meme-dialog" class="meme-dialog" aria-label="Meme preview">
+      <button class="icon-button dialog-close" data-close aria-label="Close preview"><svg class="icon"><use href="#i-close"/></svg></button>
+      <img id="preview-image" alt="" width="600" height="600">
+      <div class="preview-info"><span id="preview-category" class="section-kicker"></span><h2 id="preview-title"></h2><div class="preview-actions"><button class="button button-dark" id="preview-save"><svg class="icon"><use href="#i-heart"/></svg><span>Stash this</span></button><button class="button button-outline" id="share-button"><svg class="icon"><use href="#i-link"/></svg> Copy link</button><button class="button button-outline" id="download-button" aria-label="Download meme as PNG"><svg class="icon"><use href="#i-download"/></svg></button></div><label class="share-field">Direct link <input id="share-url" type="text" readonly></label></div>
+    </dialog>
+    <dialog id="about-dialog" class="info-dialog" aria-labelledby="about-title">
+      <button class="icon-button dialog-close" data-close aria-label="Close about"><svg class="icon"><use href="#i-close"/></svg></button>
+      <span class="section-kicker orange">WELCOME TO YOUR INTERNET BREAK</span><h2 id="about-title">A little too online.<br>A lot less serious.</h2><p>cooked. is a tiny collection of original, illustrated internet nonsense. No feed to train. No account to create. Just a wall that gets you.</p><div class="about-steps"><p><b>01 / Find your mood.</b> Explore the wall, search, or shuffle.</p><p><b>02 / Build your stash.</b> Tap a heart. Favorites stay in this browser.</p><p><b>03 / Share the chaos.</b> Copy a meme link or turn your stash into a downloadable collage.</p></div><p class="fine-print">No uploads, analytics, or external image requests. Your stash is stored on your device, not on a server. New memes arrive with site updates.</p><button class="button button-orange" data-close>I have found my people <svg class="icon"><use href="#i-arrow"/></svg></button>
+    </dialog>
+    <dialog id="collage-dialog" class="info-dialog" aria-labelledby="collage-title">
+      <button class="icon-button dialog-close" data-close aria-label="Close collage"><svg class="icon"><use href="#i-close"/></svg></button>
+      <span class="section-kicker orange">TAKE THE CHAOS WITH YOU</span><h2 id="collage-title">Your mood board.<br>Our condolences.</h2><p id="collage-description"></p><div id="collage-preview" class="collage-preview"></div><button class="button button-orange" id="export-button"><svg class="icon"><use href="#i-download"/></svg> Download collage</button><p class="fine-print">Made right here in your browser. Nothing gets uploaded.</p>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript><div class="noscript">This wall needs JavaScript to display the memes. Enable it and reload for the chaos.</div></noscript>
+  </body>
+</html>
